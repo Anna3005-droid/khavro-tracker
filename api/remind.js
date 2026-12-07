@@ -153,7 +153,7 @@ module.exports = async (req, res) => {
     if (!b.ok || !b.json) return res.status(409).json({ error: 'Выполните обновлённый reminders.sql в Supabase' });
     const subs = b.json.subs || [];
     if (!b.json.vapid_private) return res.status(409).json({ error: 'Ключи уведомлений ещё не созданы' });
-    if (!subs.length) return res.status(409).json({ error: 'Сначала включите напоминания на своём телефоне (вкладка «Неделя»)' });
+    if (!subs.length) return res.status(409).json({ error: 'Сначала включите напоминания на своём телефоне (вкладка «Старт»)' });
     const webpush = require('web-push');
     webpush.setVapidDetails(SITE_URL, b.json.vapid_public, b.json.vapid_private);
     const payload = JSON.stringify({ title: 'Тестовое напоминание', body: 'Так будут выглядеть напоминания об эфирах. Нажмите, чтобы открыть трекер.', url: SITE_URL, tag: 'test' });

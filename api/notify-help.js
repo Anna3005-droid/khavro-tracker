@@ -77,7 +77,7 @@ module.exports = async (req, res) => {
   const planName = ({ rec: 'Записи', flow: 'Поток', deep: 'Глубина', vip: 'VIP' })[row.data.start && row.data.start.plan] || '';
   const rawNick = String(h.contact || (row.data.start && row.data.start.tg) || '').trim().replace(/^https?:\/\//i, '').replace(/^(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
   const nick = /^[A-Za-z0-9_]{4,32}$/.test(rawNick) ? rawNick : '';
-  let ctx = 'Неделя ' + esc(h.week);
+  let ctx = 'Модуль ' + esc(h.week);
   if (h.practice) {
     const pr = await supa('/rest/v1/practices?select=title&week=eq.' + Number(h.week) + '&num=eq.' + Number(h.practice), userToken);
     const title = pr.ok && Array.isArray(pr.json) && pr.json[0] ? pr.json[0].title : '';

@@ -255,7 +255,7 @@
     var d = new Date((S.start.date || DEFAULT_START) + 'T00:00:00'), wk = currentWeek(S);
     $('ah-sub').textContent = !isNaN(d.getTime()) && Date.now() < d.getTime()
       ? 'Программа начнётся ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
-      : 'Неделя ' + (wk + 1) + ' из 8 · ' + MODULES[wk][0];
+      : 'Модуль ' + (wk + 1) + ' из 8 · ' + MODULES[wk][0];
     setRing($('ah-ring'), done(S.weeks[wk], S, wk), maxDone(S, wk));
   }
 
@@ -303,9 +303,9 @@
   }
   function renderWeeks() {
     var w = D().weeks[cur], M = MODULES[cur], h = '';
-    h += '<div class="chips" id="chips">' + MODULES.map(function (x, i) { return '<button class="chip" type="button" data-w="' + i + '" aria-pressed="' + (i === cur) + '">' + (i + 1) + '<small>неделя</small></button>'; }).join('') + '</div>';
+    h += '<div class="chips" id="chips">' + MODULES.map(function (x, i) { return '<button class="chip" type="button" data-w="' + i + '" aria-pressed="' + (i === cur) + '">' + (i + 1) + '<small>модуль</small></button>'; }).join('') + '</div>';
     var rng = weekRange(cur);
-    h += '<div class="wk-head"><div><p class="eyebrow">Неделя ' + (cur + 1) + (rng ? ' · ' + rng : '') + '</p><h2>' + M[0] + '</h2></div><div class="ring" id="w-ring" role="img"></div></div>';
+    h += '<div class="wk-head"><div><p class="eyebrow">Модуль ' + (cur + 1) + (rng ? ' · ' + rng : '') + '</p><h2>' + M[0] + '</h2></div><div class="ring" id="w-ring" role="img"></div></div>';
     h += scheduleBlock();
     h += todayBlock();
     if (!planId() && !VIEW) h += '<div class="helpbox"><span class="ci">' + svg('start') + '</span><div class="hb-text"><b>Укажите ваш тариф</b><small>Это займёт секунду.</small></div><button class="btn" type="button" data-goplan="1">Выбрать</button></div>';
@@ -313,7 +313,7 @@
     h += curatorBlock();
     h += helpBox('w');
     // «Что прорабатываем» не показываем: трекер — дневник, без описаний модуля
-    h += '<div class="block"><h3>На этой неделе</h3><div class="checks">' +
+    h += '<div class="block"><h3>В этом модуле</h3><div class="checks">' +
       (isRec() ? chkRow('w-meet', 'weeks.' + cur + '.meet', w.meet, 'Запись встречи с Татьяной', 'Доступна через сутки после эфира', 'meet')
         : chkRow('w-meet', 'weeks.' + cur + '.meet', w.meet, 'Живая встреча с Татьяной', '', 'meet')) +
       (isVip() ? chkRow('w-vip', 'weeks.' + cur + '.vip', w.vip, 'Индивидуальная сессия с Татьяной', '4 сессии за программу', 'star') : '') +
@@ -368,7 +368,7 @@
   function updDone() {
     var v = done(D().weeks[cur], D(), cur), mx = maxDone(D(), cur);
     setRing($('w-ring'), v, mx);
-    if (!VIEW && lastDone != null && lastDone < mx && v >= mx) toast('Неделя ' + (cur + 1) + ' пройдена полностью ✦');
+    if (!VIEW && lastDone != null && lastDone < mx && v >= mx) toast('Модуль ' + (cur + 1) + ' пройден полностью ✦');
     lastDone = v;
     if (!VIEW) updHead();
   }
@@ -385,10 +385,10 @@
     h += '<div class="income"><h3>Доход: старт и итог</h3>' +
       '<div class="row"><label class="f" for="e-income">Ваш доход в месяц в конце программы, ' + esc(s.start.cur) + '<input type="number" inputmode="numeric" id="e-income" data-bind="end.income" value="' + esc(s.end.income) + '" placeholder="0"' + dis() + '></label></div>' +
       '<div id="inc-cmp"></div></div>';
-    if (SHOW_STATE) h += '<h3 style="margin-top:26px">Состояние по неделям</h3><div class="statebar">' + W.map(function (w, i) {
+    if (SHOW_STATE) h += '<h3 style="margin-top:26px">Состояние по модулям</h3><div class="statebar">' + W.map(function (w, i) {
       var a = [w.s0, w.s1].filter(Boolean); a = a.length ? sum(a) / a.length : 0;
-      return '<i title="Неделя ' + (i + 1) + ': ' + (a ? a.toFixed(1) + ' из 5' : 'нет данных') + '" style="opacity:' + (a ? (0.2 + a / 5 * 0.8).toFixed(2) : 0.08) + '"></i>';
-    }).join('') + '</div><p class="legend">Чем ярче, тем выше среднее состояние недели.</p>';
+      return '<i title="Модуль ' + (i + 1) + ': ' + (a ? a.toFixed(1) + ' из 5' : 'нет данных') + '" style="opacity:' + (a ? (0.2 + a / 5 * 0.8).toFixed(2) : 0.08) + '"></i>';
+    }).join('') + '</div><p class="legend">Чем ярче, тем выше среднее состояние модуля.</p>';
     h += '<h3 style="margin-top:30px">Результаты программы: до и после</h3><div class="cmp">' + RESULTS.map(function (t, i) {
       var b = s.start.res[i], a = s.end.res[i];
       return '<div class="item"><span class="name">' + t + '</span>' +
@@ -457,7 +457,7 @@
     }).join('') + (noPlan ? '<span class="pill mute">не выбрали: ' + noPlan + '</span>' : '') + '</div>';
 
     h += '<h3>Каждый участник</h3><div class="tablewrap"><table><thead><tr>' +
-      '<th>Участник</th><th>Тариф</th><th>Обновлял(а)</th><th>Недели</th><th>Встречи</th><th>Кураторы</th><th>Дни практики</th>' + (SHOW_NIGHTS ? '<th>Ночи</th>' : '') + '<th>Практики</th><th>Доход в месяц: старт → итог</th>' + (SHOW_STATE ? '<th>Состояние</th>' : '') + '<th>Результаты до → после</th><th><span class="sr">Удалить</span></th>' +
+      '<th>Участник</th><th>Тариф</th><th>Обновлял(а)</th><th>Модули</th><th>Встречи</th><th>Кураторы</th><th>Дни практики</th>' + (SHOW_NIGHTS ? '<th>Ночи</th>' : '') + '<th>Практики</th><th>Доход в месяц: старт → итог</th>' + (SHOW_STATE ? '<th>Состояние</th>' : '') + '<th>Результаты до → после</th><th><span class="sr">Удалить</span></th>' +
       '</tr></thead><tbody>' + all.map(function (x) {
         var p = x.p, st = x.st, c = p.s.start.cur;
         var mini = '<span class="mini" aria-hidden="true">' + p.s.weeks.map(function (w) { return '<i class="' + (w.meet ? 'y' : '') + '"></i>'; }).join('') + '</span> ';
@@ -477,7 +477,7 @@
           '<td>' + (p.id !== me.id ? '<button class="ghost danger small" type="button" data-delp="' + esc(p.id) + '">Удалить</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
 
-    h += '<h3>Посещаемость по неделям</h3><div class="tablewrap"><table style="min-width:520px"><thead><tr><th>Неделя</th><th>Встреча с Татьяной</th><th>Занятие с куратором</th><th>Бадди</th><th>Практики выполнены</th>' + (SHOW_NIGHTS ? '<th>Ночей в среднем</th>' : '') + '</tr></thead><tbody>' +
+    h += '<h3>Посещаемость по модулям</h3><div class="tablewrap"><table style="min-width:520px"><thead><tr><th>Модуль</th><th>Встреча с Татьяной</th><th>Занятие с куратором</th><th>Бадди</th><th>Практики выполнены</th>' + (SHOW_NIGHTS ? '<th>Ночей в среднем</th>' : '') + '</tr></thead><tbody>' +
       MODULES.map(function (m, i) {
         var ws = P.map(function (p) { return p.s.weeks[i]; });
         var c = function (k) { return ws.filter(function (w) { return w[k]; }).length + ' из ' + N; };
@@ -490,7 +490,7 @@
       return '<div class="hb"><span>' + t + '</span><span class="track"><span class="fill" style="width:' + (n / N * 100).toFixed(0) + '%"></span></span><b>' + n + '</b></div>';
     }).join('') + '</div>';
 
-    h += '<h3>Инсайты и действия недели</h3><div class="chips">' + MODULES.map(function (x, i) { return '<button class="chip fchip" type="button" data-fw="' + i + '" aria-pressed="' + (i === feedWeek) + '">' + (i + 1) + '<small>неделя</small></button>'; }).join('') + '</div>';
+    h += '<h3>Инсайты и действия по модулям</h3><div class="chips">' + MODULES.map(function (x, i) { return '<button class="chip fchip" type="button" data-fw="' + i + '" aria-pressed="' + (i === feedWeek) + '">' + (i + 1) + '<small>модуль</small></button>'; }).join('') + '</div>';
     var items = P.filter(function (p) { var w = p.s.weeks[feedWeek]; return w.insight || w.action || w.recap; });
     h += items.length ? '<div class="feed">' + items.map(function (p) {
       var w = p.s.weeks[feedWeek];
@@ -498,7 +498,7 @@
         (w.insight ? '<p><small>Инсайт</small>' + esc(w.insight) + '</p>' : '') +
         (w.action ? '<p><small>Действие</small>' + esc(w.action) + '</p>' : '') +
         (w.recap ? '<p><small>Итог</small>' + esc(w.recap) + '</p>' : '') + '</article>';
-    }).join('') + '</div>' : '<div class="empty">За неделю ' + (feedWeek + 1) + ' пока никто не написал инсайт, действие или итог.</div>';
+    }).join('') + '</div>' : '<div class="empty">В модуле ' + (feedWeek + 1) + ' пока никто не написал инсайт, действие или итог.</div>';
     $('people').innerHTML = h;
   }
 
@@ -576,7 +576,7 @@
     if (!rows.length) return '';
     rows.sort(function (x, y) { return x.k.localeCompare(y.k); });
     var today = ymd(new Date());
-    return '<div class="sched"><p class="sched-h">Расписание недели · по Киеву</p>' + rows.map(function (r) {
+    return '<div class="sched"><p class="sched-h">Расписание модуля · по Киеву</p>' + rows.map(function (r) {
       var day = r.d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }), past = ymd(r.d) < today, now = ymd(r.d) === today;
       return '<div class="sched-row' + (past ? ' past' : '') + (now ? ' now' : '') + '"><span class="sched-day">' + day.charAt(0).toUpperCase() + day.slice(1) + '</span><span class="sched-time">' + esc(r.t) + '</span><span class="sched-what">' + r.what + (now ? ' <span class="pill good">сегодня</span>' : '') + '</span></div>';
     }).join('') + '</div>';
@@ -591,7 +591,7 @@
     if (isRec() && !admin) return '';
     var list = weekSessions(cur), editing = admin && !VIEW;
     var h = '<div class="meet cs"><span class="ci">' + svg('chat') + '</span><div class="hb-text"><b>Занятия с кураторами</b>' +
-      '<small>' + (list.length ? 'На этой неделе: ' + list.length : 'Каждый понедельник в ' + CURATOR_TIME + ' по Киеву') + '</small></div>';
+      '<small>' + (list.length ? 'В этом модуле: ' + list.length : 'Каждый понедельник в ' + CURATOR_TIME + ' по Киеву') + '</small></div>';
     if (list.length) {
       h += '<div class="cs-list">' + list.map(function (c) {
         var live = safeLink(c.live_url), recs = recLinks(c.record_url).filter(safeLink), past = csPast(c);
@@ -823,7 +823,7 @@
       btn.disabled = false;
       if (r.error) return toast(/meetings/.test(r.error.message || '') ? 'Нужно один раз выполнить код meetings.sql в Supabase' : 'Не удалось сохранить: ' + r.error.message, 'err');
       meetings[d.week] = r.data; meetingsMissing = false; mdraft = null; renderWeeks();
-      toast('Ссылки недели ' + d.week + ' сохранены');
+      toast('Ссылки модуля ' + d.week + ' сохранены');
     });
   }
 
@@ -1002,7 +1002,7 @@
     var free = [1, 2, 3].filter(function (n) { return !practices[pkey(wk, n)] && !(pdraft && pdraft.week === wk && pdraft.num === n); });
     var vids = weekVideos(cur);
     h += '<div class="plist">' + vids.map(function (v) { return videoCard(v, cur); }).join('') + shown.map(function (n, k) { return practiceCard(list[n - 1], n - 1, k); }).join('') + '</div>';
-    if (!shown.length && !vids.length && !admin) h += '<div class="empty">Практики этой недели появятся после встречи с Татьяной.</div>';
+    if (!shown.length && !vids.length && !admin) h += '<div class="empty">Практики этого модуля появятся после встречи с Татьяной.</div>';
     if (admin && free.length) h += '<div class="actions"><button class="ghost gold" type="button" data-pedit="' + free[0] + '">+ Добавить практику</button></div>';
     $('practice-body').innerHTML = h;
   }
@@ -1193,7 +1193,7 @@
     return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '') + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
   function helpCtx(h) {
-    var s = 'Неделя ' + h.week;
+    var s = 'Модуль ' + h.week;
     if (h.practice) {
       var p = practices[pkey(h.week, h.practice)];
       s += ' · Практика' + (p && p.title ? ': ' + p.title : ' ' + h.practice);
@@ -1553,7 +1553,7 @@
     if (t.id === 'logout') { sb.auth.signOut(); return; }
     if (t.closest('#tabs') && t.dataset.tab) return show(t.dataset.tab);
     if (t.classList.contains('pchip')) {
-      if (pdraft && pdraft.dirty && t.dataset.arm !== '1') { t.dataset.arm = '1'; peMsg('Есть несохранённые изменения. Нажмите неделю ещё раз, чтобы уйти без сохранения.', 'err'); return; }
+      if (pdraft && pdraft.dirty && t.dataset.arm !== '1') { t.dataset.arm = '1'; peMsg('Есть несохранённые изменения. Нажмите модуль ещё раз, чтобы уйти без сохранения.', 'err'); return; }
       cur = Number(t.dataset.pw); pdraft = null; return renderPractice();
     }
     if (t.dataset.help) {
