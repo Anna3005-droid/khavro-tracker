@@ -162,6 +162,27 @@ module.exports = async (req, res) => {
     return res.status(ok ? 200 : 502).json({ ok, total: subs.length, errors });
   }
 
+  // Оповещение всем участникам: push на все подписанные устройства (+ Telegram-группа, если выбрана)
+  if (body.action === 'broadcast') {
+    const title = String(body.title || '').trim().slice(0, 60), text = String(body.body || '').trim().slice(0, 200);
+    if (!title || !text) return res.status(400).json({ error: 'Нужны заголовок и текст' });
+    const b = await rpc('push_all_bundle', {}, userToken);
+    if (!b.ok || !b.json) return res.status(409).json({ error: 'Выполните обновлённый reminders.sql в Supabase' });
+    if (!b.json.vapid_private) return res.status(409).json({ error: 'Ключи уведомлений ещё не созданы' });
+    const subs = b.json.subs || [];
+    const webpush = require('web-push');
+    webpush.setVapidDetails(SITE_URL, b.json.vapid_public, b.json.vapid_private);
+    const payload = JSON.stringify({ title, body: text, url: SITE_URL, tag: 'news-' + Date.now() });
+    let ok = 0, fail = 0;
+    await Promise.all(subs.map((sub) => webpush.sendNotification(sub, payload, { TTL: 86400 }).then(() => { ok++; }, () => { fail++; })));
+    let telegram = false;
+    if (botToken && b.json.chat_id) {
+      const j = await tg(botToken, 'sendMessage', { chat_id: b.json.chat_id, text: '<b>' + esc(title) + '</b>\n' + esc(text) + '\n' + SITE_URL, parse_mode: 'HTML', disable_web_page_preview: true });
+      telegram = !!j.ok;
+    }
+    return res.status(200).json({ ok, failed: fail, total: subs.length, telegram });
+  }
+
   if (!botToken) return res.status(503).json({ error: 'telegram_not_configured' });
 
   if (body.action === 'find') {

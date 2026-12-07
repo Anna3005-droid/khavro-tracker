@@ -230,6 +230,22 @@ $$;
 revoke all on function public.push_test_bundle() from public;
 grant execute on function public.push_test_bundle() to authenticated;
 
+-- Оповещение всем: ключи и все подписки (только администратор)
+create or replace function public.push_all_bundle() returns jsonb
+language plpgsql security definer set search_path = public, private as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  return jsonb_build_object(
+    'vapid_public', (select value from private.settings where key = 'vapid_public'),
+    'vapid_private', (select value from private.settings where key = 'vapid_private'),
+    'chat_id', nullif((select value from private.settings where key = 'chat_id'), ''),
+    'subs', coalesce((select jsonb_agg(jsonb_build_object('endpoint', endpoint, 'keys', jsonb_build_object('p256dh', p256dh, 'auth', auth)))
+                      from private.push_subs), '[]'::jsonb));
+end;
+$$;
+revoke all on function public.push_all_bundle() from public;
+grant execute on function public.push_all_bundle() to authenticated;
+
 -- Администратор включает (или выключает) уведомления о новых участниках для себя
 create or replace function public.set_signup_notify(p_on boolean) returns void
 language plpgsql security definer set search_path = public, private as $$

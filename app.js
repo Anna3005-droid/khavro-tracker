@@ -958,6 +958,10 @@
     }, {
       id: 'v4', title: 'Упражнение к структуре потребностей', yt: 'JoIYKbTjb3Y'
     }],
+    // Модуль 4: приложение с практиками дефицитов
+    3: [{
+      id: 'defic', title: 'Практики дефицитов', app: 'https://praktiki-defitsity.vercel.app/', eyebrow: 'Комплекс практик'
+    }],
     // Модуль 3: приложение-комплекс из 6 практик (без видео — карточка с кнопкой «Открыть практики»)
     2: [{
       id: 'separ', title: 'Практики сепарации', app: 'https://praktiki-separacii.vercel.app/', eyebrow: 'Комплекс · 6 практик'
@@ -1346,6 +1350,10 @@
     if (remSt.push_ready) h += '<div class="actions"><button class="ghost gold small" type="button" id="push-test">Отправить тестовое уведомление мне</button></div>';
     if (remSt.push_ready) h += '<p class="rem-st"><b>Новые участники:</b> ' + (remSt.signup_notify_me ? 'уведомления приходят вам ✓' : remSt.signup_notify_set ? 'уведомления получает другой администратор' : 'уведомления выключены') + '</p>' +
       '<div class="actions"><button class="ghost small" type="button" id="signup-notify" data-on="' + (remSt.signup_notify_me ? '0' : '1') + '">' + (remSt.signup_notify_me ? 'Выключить' : 'Присылать мне о новых участниках') + '</button></div>';
+    if (remSt.push_ready) h += '<div class="bcast"><p class="rem-st"><b>Оповестить всех участников</b> (на телефоны' + (remSt.chat_id ? ' и в Telegram-группу' : '') + ')</p>' +
+      '<input type="text" id="bc-title" maxlength="60" value="Новые практики в трекере">' +
+      '<textarea id="bc-body" maxlength="200" rows="2">Модуль ' + (currentWeek(S) + 1) + ': добавились новые практики. Откройте «Практики».</textarea>' +
+      '<div class="actions"><button class="btn small" type="button" id="bc-send">Отправить всем</button></div></div>';
     h += '<p class="rem-st"><b>В Telegram-группу</b> (по желанию): ' + (remSt.chat_id ? '✓ <b>' + esc(remSt.chat_title || remSt.chat_id) + '</b>' : 'группа не выбрана') + '</p>';
     if (remChats) {
       h += remChats.length ? '<div class="rem-chats">' + remChats.map(function (c) {
@@ -1382,6 +1390,17 @@
       btn.disabled = false; btn.textContent = 'Отправить тестовое уведомление мне';
       if (r && r.status === 200) return toast('Отправлено на ваши устройства: ' + r.body.ok + ' ✓');
       toast((r && r.body && r.body.error) || 'Не удалось отправить', 'err');
+    });
+  }
+  function broadcast(btn) {
+    var title = $('bc-title').value.trim(), body = $('bc-body').value.trim();
+    if (!title || !body) return toast('Заполните заголовок и текст', 'err');
+    if (btn.dataset.arm !== '1') { btn.dataset.arm = '1'; btn.textContent = 'Точно отправить всем? Нажмите ещё раз'; return; }
+    btn.disabled = true; btn.textContent = 'Отправляем…';
+    remCall({ action: 'broadcast', title: title, body: body }).then(function (r) {
+      btn.disabled = false; btn.dataset.arm = ''; btn.textContent = 'Отправить всем';
+      if (r && r.status === 200) return toast('Отправлено: ' + r.body.ok + ' ' + devWord(r.body.ok) + (r.body.telegram ? ' и в группу' : '') + ' ✓');
+      toast(r && r.status === 409 ? r.body.error : remErr(r), 'err');
     });
   }
   function remTest(btn) {
@@ -1539,6 +1558,7 @@
     if (t.id === 'rem-find') return remFind(t);
     if (t.id === 'rem-test') return remTest(t);
     if (t.id === 'push-test') return pushTest(t);
+    if (t.id === 'bc-send') return broadcast(t);
     if (t.id === 'signup-notify') {
       var on = t.dataset.on === '1'; t.disabled = true;
       sb.rpc('set_signup_notify', { p_on: on }).then(function (r) {

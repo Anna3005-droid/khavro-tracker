@@ -102,3 +102,7 @@ select.plan-select.plan-none { color: var(--warn); }
 .rec-vids .btnlink { margin: 0; }
 .rec-none { padding-left: 40px; margin: 0 0 8px; }
 .rec-head h3.rec-title { line-height: 1.15; }
+
+/* Оповещение всем участникам (кабинет администратора) */
+.bcast { margin: 14px 0; display: grid; gap: 8px; }
+.bcast input, .bcast textarea { width: 100%; }
