@@ -85,9 +85,10 @@
   function startDate(s) { var d = new Date(((s || D()).start.date || DEFAULT_START) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function firstLen(d) { return (8 - d.getDay()) % 7 || 7; }
-  // Растянутые модули: индекс недели -> сколько дней добавить. Модуль 5 идёт две недели
-  // (30 ноя – 13 дек): урок 3 декабря не состоялся, урок модуля 5 — во второй четверг (10 дек).
-  var EXTRA_DAYS = { 4: 7 }, LESSON_DELAY = { 4: 7 };
+  // Сдвиг модулей: индекс недели -> сколько дней добавить/убрать. Урок 3 декабря не состоялся:
+  // модуль 4 продлён до среды 9 дек (с занятием куратора 7 дек), модуль 5 — с четверга 10 по 13 дек
+  // (как первая неделя), дальше обычные недели пн–вс.
+  var EXTRA_DAYS = { 3: 10, 4: -3 }, LESSON_DELAY = {};
   function weekLen(i, s) { var d = startDate(s); return (d && i === 0 ? firstLen(d) : 7) + (EXTRA_DAYS[i] || 0); }
   function weekStart(i, s) {
     var d = startDate(s); if (!d) return null;

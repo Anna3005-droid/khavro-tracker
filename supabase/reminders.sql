@@ -100,7 +100,7 @@ begin
   for r in
     with ev as (
       select 'lesson-' || n as id, 'lesson' as type, n as week, ''::text as title,
-             -- Модуль 5 растянут на две недели: уроки с 5-го на неделю позже (5-й — 10 декабря)
+             -- Урок 3 декабря не состоялся (модуль 4 продлён): уроки с 5-го на неделю позже (5-й — 10 декабря)
              ((st + (n - 1) * 7 + case when n >= 5 then 7 else 0 end) + lt) at time zone 'Europe/Kyiv' as starts_at,
              to_char(lt, 'HH24:MI') as hhmm,
              coalesce((select m.live_url from public.meetings m where m.week = n), '') as live_url
@@ -111,7 +111,7 @@ begin
       from public.curator_sessions c
       where c.time ~ '^[0-9]{1,2}:[0-9]{2}$'
       union all
-      -- Постоянное занятие с куратором: каждый понедельник со 2-й недели до конца (9 понедельников из-за растянутого модуля 5)
+      -- Постоянное занятие с куратором: каждый понедельник со 2-й недели до конца (9 понедельников: модуль 4 продлён)
       select 'cs-auto-' || mon, 'curator', null, ''::text,
              (mon + ct) at time zone 'Europe/Kyiv', to_char(ct, 'HH24:MI'), ''
       from (select (date_trunc('week', st)::date + (wk - 1) * 7) as mon,
