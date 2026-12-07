@@ -85,10 +85,15 @@
   function startDate(s) { var d = new Date(((s || D()).start.date || DEFAULT_START) + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function firstLen(d) { return (8 - d.getDay()) % 7 || 7; }
-  function weekLen(i, s) { var d = startDate(s); return d && i === 0 ? firstLen(d) : 7; }
+  // Растянутые модули: индекс недели -> сколько дней добавить. Модуль 5 идёт две недели
+  // (30 ноя – 13 дек): урок 3 декабря не состоялся, урок модуля 5 — во второй четверг (10 дек).
+  var EXTRA_DAYS = { 4: 7 }, LESSON_DELAY = { 4: 7 };
+  function weekLen(i, s) { var d = startDate(s); return (d && i === 0 ? firstLen(d) : 7) + (EXTRA_DAYS[i] || 0); }
   function weekStart(i, s) {
     var d = startDate(s); if (!d) return null;
-    return i === 0 ? d : addDays(d, firstLen(d) + (i - 1) * 7);
+    if (i === 0) return d;
+    var n = firstLen(d); for (var j = 1; j < i; j++) n += weekLen(j, s);
+    return addDays(d, n);
   }
   function totalNights(s) { var t = 0; for (var i = 0; i < 8; i++) t += weekLen(i, s); return t; }
   function weekRange(i) {
@@ -785,7 +790,7 @@
   function meetingDate(i) {
     var d = weekStart(i);
     if (!d) return null;
-    return addDays(d, (4 - d.getDay() + 7) % 7);
+    return addDays(d, (4 - d.getDay() + 7) % 7 + (LESSON_DELAY[i] || 0));
   }
   function meetingBlock() {
     var m = meetings[cur + 1] || {}, live = safeLink(m.live_url), recs = recLinks(m.record_url).filter(safeLink), rec = recs.length > 0;
