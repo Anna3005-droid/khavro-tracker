@@ -958,6 +958,11 @@
     }, {
       id: 'v4', title: 'Упражнение к структуре потребностей', yt: 'JoIYKbTjb3Y'
     }],
+    // Модуль 5: текстовый протокол, открывается внутри трекера (окно с текстом из files/*.html)
+    4: [{
+      id: 'vtorzh', title: 'Протокол «Вторжение»', eyebrow: 'Протокол', doc: 'files/vtorzhenie.html',
+      lead: 'Следующий шаг после эмоций и полярностей. Когда завершите их проработку, возьмите в работу этот протокол: он бережно возвращает право на свои границы, своё «нет» и свои чувства.'
+    }],
     // Модуль 4: приложение с практиками дефицитов
     3: [{
       id: 'defic', title: 'Практики дефицитов', app: 'https://praktiki-defitsity.vercel.app/', eyebrow: 'Комплекс практик'
@@ -980,11 +985,25 @@
       '<h3 class="pc-title">' + esc(v.title) + '</h3>' + (SHOW_VIDEO_TEXT && v.about ? '<p class="pc-sum">' + esc(v.about) + '</p>' : '') + player +
       (SHOW_VIDEO_TEXT && v.steps ? '<h4 class="vid-h">Как выполнять</h4><ol class="steps">' + v.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
       (SHOW_VIDEO_TEXT && v.note ? '<p class="vid-note"><b>Важно:</b> ' + esc(v.note) + '</p>' : '') +
+      (v.lead ? '<p class="pc-sum vid-lead">' + esc(v.lead) + '</p>' : '') +
+      (v.doc ? '<div class="actions"><button class="btn" type="button" data-doc="' + esc(v.doc) + '">Читать протокол</button></div>' : '') +
       (v.app ? '<div class="actions"><a class="btnlink pc-tool" href="' + esc(v.app) + '" target="_blank" rel="noopener">Открыть практики ↗</a></div>' : '') +
       (v.files ? '<div class="vid-files">' + v.files.map(function (f) { return '<a class="btnlink ghostlink" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + (f.icon ? esc(f.name) + ' ' + f.icon : '📄 ' + esc(f.name)) + '</a>'; }).join('') + '</div>' : '') +
       (VIEW ? '' : '<div class="actions"><button class="' + (done ? 'ghost' : 'btn') + '" type="button" data-vdone="' + esc(v.id) + '">' + (done ? 'Снять отметку' : 'Отметить выполненной') + '</button>' +
         (v.yt ? '<a class="plink" href="https://youtu.be/' + v.yt + '" target="_blank" rel="noopener">Открыть в YouTube ↗</a>' : '') + '</div>') + '</div></article>';
   }
+  // Окно для чтения текста (протоколы): файл с сайта трекера, без скачивания
+  function openDoc(url) {
+    var o = $('docview');
+    if (!o) { o = document.createElement('div'); o.id = 'docview'; o.className = 'docview'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); }
+    o.innerHTML = '<div class="docbar"><button class="ghost small" type="button" data-docclose="1">← Назад</button></div><article class="docbody"><p class="loading">Загружаем…</p></article>';
+    o.hidden = false; document.body.classList.add('noscroll');
+    fetch(url).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
+      o.querySelector('.docbody').innerHTML = h + '<div class="actions"><button class="ghost" type="button" data-docclose="1">Закрыть</button></div>'; o.scrollTop = 0;
+    }).catch(function () { o.querySelector('.docbody').innerHTML = '<p class="msg err">Не удалось загрузить текст. Проверьте интернет и попробуйте ещё раз.</p>'; });
+  }
+  function closeDoc() { var o = $('docview'); if (o) { o.hidden = true; o.innerHTML = ''; } document.body.classList.remove('noscroll'); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDoc(); });
   function renderPractice() {
     var wk = cur + 1, list = weekPractices(wk), w = S.weeks[cur], h = '';
     var doneN = w.practices.filter(function (v, j) { return v && practiceAccess(wk, j + 1) === 'ok'; }).length, ofN = practicesOpenTo(cur);
@@ -1552,6 +1571,8 @@
     var row = e.target.closest('tr.p');
     if (row) return openPerson(row.dataset.pid);
     var t = e.target.closest('button'); if (!t || !S) return;
+    if (t.dataset.doc) return openDoc(t.dataset.doc);
+    if (t.dataset.docclose) return closeDoc();
     if (t.id === 'back') return show('people');
     if (t.id === 'refresh') { t.textContent = 'Обновляем…'; return loadPeople(); }
     if (t.id === 'tg-test') return testTelegram(t);
