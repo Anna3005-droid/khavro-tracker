@@ -767,6 +767,10 @@
 
   // ---------- Вкладка «Записи»: все записи эфиров в одном месте ----------
   // Записи: по порядку программы — модуль, тема и видео. Без дат и описаний.
+  // Записи уроков, заданные в коде (если в кабинете для модуля ссылки не указаны)
+  var REC_LINKS = {
+    6: ['https://youtube.com/live/o7waK9VeeOw', 'https://youtube.com/live/ZhV9drropVA', 'https://youtube.com/live/BVXY6vOpQaQ', 'https://youtube.com/live/OV5Kyr9jfcA']
+  };
   function renderRecords() {
     var last = S ? currentWeek(S) : 7;
     var btns = function (list, label) {
@@ -774,7 +778,7 @@
     };
     var h = '<h2>Записи эфиров</h2>';
     for (var i = 0; i <= last; i++) {
-      var m = meetings[i + 1] || {}, vids = [], lesson = recLinks(m.record_url).filter(safeLink);
+      var m = meetings[i + 1] || {}, vids = [], lesson = recLinks(m.record_url || (REC_LINKS[i + 1] || []).join(' ')).filter(safeLink);
       if (lesson.length) vids.push(btns(lesson, 'Урок с Татьяной'));
       weekSessions(i).forEach(function (c) {
         var cr = recLinks(c.record_url).filter(safeLink);
@@ -794,7 +798,7 @@
     return addDays(d, (4 - d.getDay() + 7) % 7 + (LESSON_DELAY[i] || 0));
   }
   function meetingBlock() {
-    var m = meetings[cur + 1] || {}, live = safeLink(m.live_url), recs = recLinks(m.record_url).filter(safeLink), rec = recs.length > 0;
+    var m = meetings[cur + 1] || {}, live = safeLink(m.live_url), recs = recLinks(m.record_url || (REC_LINKS[cur + 1] || []).join(' ')).filter(safeLink), rec = recs.length > 0;
     var day = meetingDate(cur), when = day ? day.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
     var h = '<div class="meet"><span class="ci">' + svg('meet') + '</span><div class="hb-text"><b>' + (isRec() ? 'Запись встречи с Татьяной' : 'Встреча с Татьяной') + '</b>' +
       '<small>' + (when ? when.charAt(0).toUpperCase() + when.slice(1) : '') + '</small></div><div class="meet-acts">';
@@ -958,6 +962,16 @@
     }, {
       id: 'v4', title: 'Упражнение к структуре потребностей', yt: 'JoIYKbTjb3Y'
     }],
+    // Модуль 6: видео-практики, приложение и протокол «Тихая опора» (EMDR)
+    5: [{
+      id: 'ditls', title: 'Убеждения Дилтса', yt: '3JLI1DWNWpw'
+    }, {
+      id: 'veshchi', title: 'Вещи в теле по Милютиной', yt: '1Vfqm0d0TnI',
+      files: [{ name: 'Приложение «Вещи в теле»', url: 'https://veshchi.vercel.app/', icon: '↗' }]
+    }, {
+      id: 'emrd', title: 'Протокол «Тихая опора» · EMDR', yt: 'tQfCnsHbVuk', eyebrow: 'Протокол',
+      doc: 'files/tihaya-opora.html', docLabel: 'Читать протокол'
+    }],
     // Модуль 5: текстовый протокол, открывается внутри трекера (окно с текстом из files/*.html)
     4: [{
       id: 'vtorzh', title: 'Протокол «Вторжение»', eyebrow: 'Протокол', doc: 'files/vtorzhenie.html',
@@ -986,7 +1000,7 @@
       (SHOW_VIDEO_TEXT && v.steps ? '<h4 class="vid-h">Как выполнять</h4><ol class="steps">' + v.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
       (SHOW_VIDEO_TEXT && v.note ? '<p class="vid-note"><b>Важно:</b> ' + esc(v.note) + '</p>' : '') +
       (v.lead ? '<p class="pc-sum vid-lead">' + esc(v.lead) + '</p>' : '') +
-      (v.doc ? '<div class="actions"><button class="btn" type="button" data-doc="' + esc(v.doc) + '">Читать протокол</button></div>' : '') +
+      (v.doc ? '<div class="actions"><button class="btn" type="button" data-doc="' + esc(v.doc) + '">' + esc(v.docLabel || 'Читать протокол') + '</button></div>' : '') +
       (v.app ? '<div class="actions"><a class="btnlink pc-tool" href="' + esc(v.app) + '" target="_blank" rel="noopener">Открыть практики ↗</a></div>' : '') +
       (v.files ? '<div class="vid-files">' + v.files.map(function (f) { return '<a class="btnlink ghostlink" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + (f.icon ? esc(f.name) + ' ' + f.icon : '📄 ' + esc(f.name)) + '</a>'; }).join('') + '</div>' : '') +
       (VIEW ? '' : '<div class="actions"><button class="' + (done ? 'ghost' : 'btn') + '" type="button" data-vdone="' + esc(v.id) + '">' + (done ? 'Снять отметку' : 'Отметить выполненной') + '</button>' +

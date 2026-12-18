@@ -115,3 +115,13 @@
 .docbody b { color: var(--acc2, #E9B95F); }
 .docbody .end { font-style: italic; color: var(--muted, #8FA3C0); }
 body.noscroll { overflow: hidden; }
+.docbody h3 { margin: 26px 0 10px; font-size: 1.15em; color: var(--acc2, #E9B95F); }
+.docbody h4 { margin: 18px 0 8px; font-size: 1em; }
+.docbody ol { margin: 0 0 14px; padding-left: 22px; }
+.docbody ol li { margin-bottom: 8px; }
+.docbody .doc-sub { color: var(--muted, #8FA3C0); margin-top: -8px; }
+.docbody .doc-warn { border-left: 2px solid var(--acc2, #E9B95F); background: rgba(255,255,255,.05); padding: 10px 14px; border-radius: 4px; margin: 14px 0; }
+.docbody .doc-table { overflow-x: auto; margin: 0 0 14px; }
+.docbody table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: .92em; }
+.docbody th, .docbody td { border: 1px solid rgba(255,255,255,.12); padding: 8px 10px; text-align: left; vertical-align: top; }
+.docbody th { color: var(--acc2, #E9B95F); font-weight: 600; }
