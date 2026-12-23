@@ -122,7 +122,7 @@ module.exports = async (req, res) => {
     if (!due.ok) return res.status(403).json({ error: 'forbidden' });
     const info = due.json || {}, chat = info.chat, items = info.items || [];
     const signed = await sendSignups(info, String(cronKey)).catch((e) => ({ error: String(e && e.message || e) }));
-    if (!items.length) return res.status(200).json({ sent: 0, signups: signed });
+    if (!items.length) { console.log('cron: nothing due', JSON.stringify({ signups: signed })); return res.status(200).json({ sent: 0, signups: signed }); }
     const push = await sendPushes(info, items, String(cronKey)).catch((e) => ({ error: String(e && e.message || e) }));
     const out = [];
     if (chat && botToken) {
@@ -131,6 +131,7 @@ module.exports = async (req, res) => {
         out.push({ ok: !!j.ok, error: j.description });
       }
     }
+    console.log('cron: sent', JSON.stringify({ items: items.map((it) => it.type + '-' + (it.week || '') + '-' + it.kind + '@' + it.starts_at), push, telegram: out.length }));
     return res.status(200).json({ push, telegram: out });
   }
 
