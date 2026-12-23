@@ -44,7 +44,7 @@ function dayLabel(iso) {
 
 function pushPayload(it) {
   const live = safeLink(it.live_url);
-  const soon = it.kind === 'day' ? 'Завтра' : 'Через час';
+  const soon = it.kind === 'day' ? 'Завтра' : it.kind === 'half' ? 'Через 30 минут' : 'Через час';
   const title = it.type === 'lesson' ? soon + ' урок с Татьяной' : soon + ' занятие с куратором';
   const m = it.type === 'lesson' ? MODULES[(it.week || 1) - 1] : '';
   const body = (it.kind === 'day' ? dayLabel(it.starts_at) + ', ' : 'Сегодня, ') + it.time + ' по Киеву' +
@@ -94,7 +94,7 @@ async function sendSignups(info, cronKey) {
 
 function message(it) {
   const live = safeLink(it.live_url);
-  const when = it.kind === 'day' ? 'Завтра, ' + dayLabel(it.starts_at) + ', в ' + esc(it.time) + ' по Киеву' : 'Через час, в ' + esc(it.time) + ' по Киеву';
+  const when = it.kind === 'day' ? 'Завтра, ' + dayLabel(it.starts_at) + ', в ' + esc(it.time) + ' по Киеву' : (it.kind === 'half' ? 'Через 30 минут' : 'Через час') + ', в ' + esc(it.time) + ' по Киеву';
   const lines = [];
   if (it.type === 'lesson') {
     lines.push((it.kind === 'day' ? '🔔' : '⏰') + ' <b>' + when + ' — урок с Татьяной</b>');

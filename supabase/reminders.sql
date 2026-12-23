@@ -125,7 +125,11 @@ begin
         where now() >= starts_at - interval '24 hours' and now() < starts_at - interval '22 hours'
       union all
       select ev.*, 'hour' as kind from ev
-        where now() >= starts_at - interval '1 hour' and now() < starts_at - interval '10 minutes'
+        where now() >= starts_at - interval '1 hour' and now() < starts_at - interval '40 minutes'
+      union all
+      -- За 30 минут — только для уроков с Татьяной
+      select ev.*, 'half' as kind from ev
+        where ev.type = 'lesson' and now() >= starts_at - interval '30 minutes' and now() < starts_at - interval '5 minutes'
     )
     select * from due order by starts_at
   loop
