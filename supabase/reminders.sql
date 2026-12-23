@@ -100,10 +100,11 @@ begin
   for r in
     with ev as (
       select 'lesson-' || n as id, 'lesson' as type, n as week, ''::text as title,
-             -- Уроки 7 и 8 — в среду (23 и 30 декабря), на день раньше обычного четверга
+             -- Уроки 7 и 8 — в среду (23 и 30 декабря) в 10:00, на день раньше обычного четверга
              -- Урок 3 декабря не состоялся (модуль 4 продлён): уроки с 5-го на неделю позже (5-й — 10 декабря)
-             ((st + (n - 1) * 7 + case when n >= 5 then 7 else 0 end - case when n >= 7 then 1 else 0 end) + lt) at time zone 'Europe/Kyiv' as starts_at,
-             to_char(lt, 'HH24:MI') as hhmm,
+             ((st + (n - 1) * 7 + case when n >= 5 then 7 else 0 end - case when n >= 7 then 1 else 0 end)
+               + case when n >= 7 then time '10:00' else lt end) at time zone 'Europe/Kyiv' as starts_at,
+             to_char(case when n >= 7 then time '10:00' else lt end, 'HH24:MI') as hhmm,
              coalesce((select m.live_url from public.meetings m where m.week = n), '') as live_url
       from generate_series(1, 8) as n
       union all

@@ -573,7 +573,7 @@
   function scheduleBlock() {
     var rows = [], md = meetingDate(cur);
     weekSessions(cur).forEach(function (c) { rows.push({ k: c.day + c.time, d: new Date(c.day + 'T00:00:00'), t: c.time, what: 'Занятие с куратором' }); });
-    if (md) rows.push({ k: ymd(md) + LESSON_TIME, d: md, t: LESSON_TIME, what: 'Урок с Татьяной' });
+    if (md) rows.push({ k: ymd(md) + lessonTime(cur), d: md, t: lessonTime(cur), what: 'Урок с Татьяной' });
     if (!rows.length) return '';
     rows.sort(function (x, y) { return x.k.localeCompare(y.k); });
     var today = ymd(new Date());
@@ -726,6 +726,9 @@
   // Показывается вверху текущей недели. Собирает эфиры сегодня/завтра, ежедневную практику,
   // неотмеченные встречи, открытые практики и пустое действие недели.
   var LESSON_TIME = '09:00';
+  // Уроки модулей 7 и 8 (среда 23 и 30 декабря) — в 10:00 по Киеву
+  var LESSON_TIMES = { 6: '10:00', 7: '10:00' };
+  function lessonTime(i) { return LESSON_TIMES[i] || LESSON_TIME; }
   function todayIndex() {
     var a = weekStart(cur); if (!a) return -1;
     var d = Math.round((new Date(ymd(new Date()) + 'T00:00:00') - new Date(ymd(a) + 'T00:00:00')) / 864e5);
@@ -738,8 +741,8 @@
     var link = function (u, label, ghost) { return '<a class="btnlink' + (ghost ? ' ghostlink' : '') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + label + '</a>'; };
     // Урок с Татьяной
     var md = meetingDate(cur), m = meetings[cur + 1] || {}, live = safeLink(m.live_url);
-    if (md && ymd(md) === today) item('meet', 'Урок с Татьяной в ' + LESSON_TIME, '', !isRec() && live ? link(live, 'Перейти на эфир') : '<span class="meet-wait">Ссылка появится перед встречей</span>');
-    else if (md && ymd(md) === tomorrow) item('meet', 'Завтра урок с Татьяной в ' + LESSON_TIME, '', '');
+    if (md && ymd(md) === today) item('meet', 'Урок с Татьяной в ' + lessonTime(cur), '', !isRec() && live ? link(live, 'Перейти на эфир') : '<span class="meet-wait">Ссылка появится перед встречей</span>');
+    else if (md && ymd(md) === tomorrow) item('meet', 'Завтра урок с Татьяной в ' + lessonTime(cur), '', '');
     // Занятия с кураторами
     weekSessions(cur).concat(weekSessions(Math.min(7, cur + 1))).forEach(function (c) {
       if (c.day === today) item('chat', 'Занятие с куратором' + (c.time ? ' в ' + esc(c.time) : ''), '', safeLink(c.live_url) ? link(c.live_url, 'Подключиться') : '<span class="meet-wait">Ссылка появится перед занятием</span>');
