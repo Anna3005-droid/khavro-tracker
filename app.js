@@ -996,6 +996,9 @@
     }, {
       id: 'emrd', title: 'Протокол «Тихая опора» · EMDR', yt: 'tQfCnsHbVuk', eyebrow: 'Протокол',
       doc: 'files/tihaya-opora.html', docLabel: 'Читать протокол'
+    }, {
+      id: 'ubezhd', title: 'Тест по денежным убеждениям', eyebrow: 'Тест · 61 утверждение',
+      doc: 'files/ubezhdeniya.html', docLabel: 'Открыть тест'
     }],
     // Модуль 5: текстовый протокол, открывается внутри трекера (окно с текстом из files/*.html)
     4: [{
