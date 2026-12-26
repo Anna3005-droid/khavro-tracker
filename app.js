@@ -772,6 +772,14 @@
   // ---------- Вкладка «Записи»: все записи эфиров в одном месте ----------
   // Записи: по порядку программы — модуль, тема и видео. Без дат и описаний.
   // Записи уроков, заданные в коде (если в кабинете для модуля ссылки не указаны)
+  // Записи с собственными подписями (разборы, шеринг): модуль -> [{ t: подпись, u: ссылка }]
+  var REC_NAMED = {
+    7: [
+      { t: 'Урок 7 · шеринг', u: 'https://youtube.com/live/aIF4Ijagwkg' },
+      { t: 'Урок 7 · разбор Юли', u: 'https://youtube.com/live/Prrrv7yVRJ0' },
+      { t: 'Разбор Марины', u: 'https://youtube.com/live/VwOxg7NS1kc' }
+    ]
+  };
   var REC_LINKS = {
     6: ['https://youtube.com/live/o7waK9VeeOw', 'https://youtube.com/live/ZhV9drropVA', 'https://youtube.com/live/BVXY6vOpQaQ', 'https://youtube.com/live/OV5Kyr9jfcA']
   };
@@ -784,6 +792,7 @@
     for (var i = 0; i <= last; i++) {
       var m = meetings[i + 1] || {}, vids = [], lesson = recLinks(m.record_url || (REC_LINKS[i + 1] || []).join(' ')).filter(safeLink);
       if (lesson.length) vids.push(btns(lesson, 'Урок с Татьяной'));
+      (REC_NAMED[i + 1] || []).forEach(function (r) { if (safeLink(r.u)) vids.push('<a class="btnlink ghostlink" href="' + esc(r.u) + '" target="_blank" rel="noopener">▶ ' + esc(r.t) + '</a>'); });
       weekSessions(i).forEach(function (c) {
         var cr = recLinks(c.record_url).filter(safeLink);
         if (cr.length) vids.push(btns(cr, 'Занятие с куратором' + (c.title ? ': ' + esc(c.title) : '')));
@@ -802,7 +811,7 @@
     return addDays(d, (4 - d.getDay() + 7) % 7 + (LESSON_DELAY[i] || 0));
   }
   function meetingBlock() {
-    var m = meetings[cur + 1] || {}, live = safeLink(m.live_url), recs = recLinks(m.record_url || (REC_LINKS[cur + 1] || []).join(' ')).filter(safeLink), rec = recs.length > 0;
+    var m = meetings[cur + 1] || {}, live = safeLink(m.live_url), recs = recLinks(m.record_url || (REC_LINKS[cur + 1] || (REC_NAMED[cur + 1] || []).map(function (r) { return r.u; })).join(' ')).filter(safeLink), rec = recs.length > 0;
     var day = meetingDate(cur), when = day ? day.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
     var h = '<div class="meet"><span class="ci">' + svg('meet') + '</span><div class="hb-text"><b>' + (isRec() ? 'Запись встречи с Татьяной' : 'Встреча с Татьяной') + '</b>' +
       '<small>' + (when ? when.charAt(0).toUpperCase() + when.slice(1) : '') + '</small></div><div class="meet-acts">';
@@ -966,6 +975,18 @@
     }, {
       id: 'v4', title: 'Упражнение к структуре потребностей', yt: 'JoIYKbTjb3Y'
     }],
+    // Модуль 7: видео-практики и две практики в Telegram-канале программы
+    6: [{
+      id: 'chasti', title: 'Конфликтующие части личности', yt: 'BbuRr7-KLAE'
+    }, {
+      id: 'kachestva', title: 'Создание новых качеств личности', yt: 'Ng4P7BG8YVY'
+    }, {
+      id: 'rechevka', title: 'Речёвка для выхода из жизненного сценария', eyebrow: 'Практика в Telegram',
+      app: 'https://t.me/potok2_programma/236/1187', appLabel: 'Открыть в Telegram'
+    }, {
+      id: 'kvant', title: 'Квантовое слушание', eyebrow: 'Практика в Telegram',
+      app: 'https://t.me/potok2_programma/236/1188', appLabel: 'Открыть в Telegram'
+    }],
     // Модуль 6: видео-практики, приложение и протокол «Тихая опора» (EMDR)
     5: [{
       id: 'ditls', title: 'Убеждения Дилтса', yt: '3JLI1DWNWpw'
@@ -1005,7 +1026,7 @@
       (SHOW_VIDEO_TEXT && v.note ? '<p class="vid-note"><b>Важно:</b> ' + esc(v.note) + '</p>' : '') +
       (v.lead ? '<p class="pc-sum vid-lead">' + esc(v.lead) + '</p>' : '') +
       (v.doc ? '<div class="actions"><button class="btn" type="button" data-doc="' + esc(v.doc) + '">' + esc(v.docLabel || 'Читать протокол') + '</button></div>' : '') +
-      (v.app ? '<div class="actions"><a class="btnlink pc-tool" href="' + esc(v.app) + '" target="_blank" rel="noopener">Открыть практики ↗</a></div>' : '') +
+      (v.app ? '<div class="actions"><a class="btnlink pc-tool" href="' + esc(v.app) + '" target="_blank" rel="noopener">' + esc(v.appLabel || 'Открыть практики') + ' ↗</a></div>' : '') +
       (v.files ? '<div class="vid-files">' + v.files.map(function (f) { return '<a class="btnlink ghostlink" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + (f.icon ? esc(f.name) + ' ' + f.icon : '📄 ' + esc(f.name)) + '</a>'; }).join('') + '</div>' : '') +
       (VIEW ? '' : '<div class="actions"><button class="' + (done ? 'ghost' : 'btn') + '" type="button" data-vdone="' + esc(v.id) + '">' + (done ? 'Снять отметку' : 'Отметить выполненной') + '</button>' +
         (v.yt ? '<a class="plink" href="https://youtu.be/' + v.yt + '" target="_blank" rel="noopener">Открыть в YouTube ↗</a>' : '') + '</div>') + '</div></article>';
