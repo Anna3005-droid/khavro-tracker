@@ -125,3 +125,4 @@ body.noscroll { overflow: hidden; }
 .docbody table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: .92em; }
 .docbody th, .docbody td { border: 1px solid rgba(255,255,255,.12); padding: 8px 10px; text-align: left; vertical-align: top; }
 .docbody th { color: var(--acc2, #E9B95F); font-weight: 600; }
+.proto-h { font: 600 12px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 26px 0 12px; }

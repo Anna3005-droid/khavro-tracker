@@ -1047,21 +1047,41 @@
   }
   function closeDoc() { var o = $('docview'); if (o) { o.hidden = true; o.innerHTML = ''; } document.body.classList.remove('noscroll'); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDoc(); });
-  // Вкладка «Протоколы»: все тексты (doc) из модулей в одном месте. Отметка общая с карточкой в модуле.
+  // Протоколы вне модулей (сборник): только во вкладке «Протоколы». Отметка — S.protos[id].
+  var EXTRA_PROTOCOLS = [
+    { id: 'p-zhaleyka', title: 'Протокол «Где-то жалейка плачет»', lead: 'Жалость и сострадание к другим.', doc: 'files/protocols/zhaleyka.html' },
+    { id: 'p-derzhimorda', title: 'Протокол «Держиморда»', lead: 'Сдерживание эмоций, желаний и своей силы.', doc: 'files/protocols/derzhimorda.html' },
+    { id: 'p-nasmeshechgo', title: 'Протокол «Насмешечго»', lead: 'Насмешки, издевательства, шуточки.', doc: 'files/protocols/nasmeshechgo.html' },
+    { id: 'p-proektanteg', title: 'Протокол «Проектантег»', lead: 'Страх начать новое дело или проект.', doc: 'files/protocols/proektanteg.html' },
+    { id: 'p-avdrug', title: 'Протокол «Авдруг»', lead: 'Страх «сглазить» и бесконечные «а вдруг».', doc: 'files/protocols/avdrug.html' },
+    { id: 'p-myakish', title: 'Протокол «Мякиш»', lead: 'Желание быть «хорошим», «светлым», лучше.', doc: 'files/protocols/myakish.html' },
+    { id: 'p-papasha', title: 'Протокол «Папаша»', lead: 'Отношения с отцом. Перед запуском впишите свой материал.', doc: 'files/protocols/papasha.html' },
+    { id: 'p-mamasha', title: 'Протокол «Мамаша»', lead: 'Отношения с матерью. Перед запуском впишите свой материал.', doc: 'files/protocols/mamasha.html' },
+    { id: 'p-rab-lampy', title: 'Протокол «Раб лампы»', lead: 'Зависимость от интернета.', doc: 'files/protocols/rab-lampy.html' },
+    { id: 'p-uravnilovka', title: 'Протокол «Уравниловка»', lead: 'Сравнение себя с другими людьми.', doc: 'files/protocols/uravnilovka.html' },
+    { id: 'p-katocheg', title: 'Протокол «Каточег»', lead: 'Сравнение процессов и вещей.', doc: 'files/protocols/katocheg.html' },
+    { id: 'p-papa-karlo', title: 'Протокол «Папа Карло»', lead: 'Напряжённый труд, «пахать как папа Карло».', doc: 'files/protocols/papa-karlo.html' },
+    { id: 'p-abyazalovo', title: 'Протокол «Абязалово»', lead: 'Обязательства, долги, «я должен».', doc: 'files/protocols/abyazalovo.html' }
+  ];
+  // Вкладка «Протоколы»: тексты (doc) из модулей + сборник. Отметка модульных общая с карточкой в модуле.
   function renderProtocols() {
     var items = [];
     MODULES.forEach(function (m, i) { weekVideos(i).forEach(function (v) { if (v.doc) items.push({ v: v, i: i }); }); });
-    var w0 = function (it) { var w = S.weeks[it.i]; return !!(w && w.vids && w.vids[it.v.id]); };
+    EXTRA_PROTOCOLS.forEach(function (v) { items.push({ v: v, i: -1 }); });
+    var w0 = function (it) { if (it.i < 0) return !!(S.protos && S.protos[it.v.id]); var w = S.weeks[it.i]; return !!(w && w.vids && w.vids[it.v.id]); };
     var doneN = items.filter(w0).length, h = '<div class="mod-head"><h2>Протоколы</h2>' +
       (items.length ? '<div class="mod-prog"><span>Выполнено <b>' + doneN + '</b> из ' + items.length + '</span><span class="thin" role="img" aria-label="Выполнено ' + doneN + ' из ' + items.length + '"><i style="width:' + (doneN / items.length * 100).toFixed(0) + '%"></i></span></div>' : '') + '</div>';
     if (!items.length) h += '<div class="empty">Протоколы появятся по ходу программы.</div>';
-    h += '<div class="plist">' + items.map(function (it) {
+    var card = function (it) {
       var v = it.v, d = w0(it);
-      return '<article class="pc proto' + (d ? ' done' : '') + '"><div class="pc-body"><div class="pc-top"><p class="pc-eyebrow">Модуль ' + (it.i + 1) + ' · ' + esc(v.eyebrow || 'Протокол') + '</p>' + (d ? '<span class="pc-done">✓ Выполнено</span>' : '') + '</div>' +
-        '<h3 class="pc-title">' + esc(v.title) + '</h3>' +
+      return '<article class="pc proto' + (d ? ' done' : '') + '"><div class="pc-body"><div class="pc-top"><p class="pc-eyebrow">' + (it.i < 0 ? 'Протокол' : 'Модуль ' + (it.i + 1) + ' · ' + esc(v.eyebrow || 'Протокол')) + '</p>' + (d ? '<span class="pc-done">✓ Выполнено</span>' : '') + '</div>' +
+        '<h3 class="pc-title">' + esc(v.title) + '</h3>' + (it.i < 0 && v.lead ? '<p class="pc-sum">' + esc(v.lead) + '</p>' : '') +
         '<div class="actions"><button class="btn" type="button" data-doc="' + esc(v.doc) + '">' + esc(v.docLabel || 'Читать протокол') + '</button>' +
         (VIEW ? '' : '<button class="' + (d ? 'ghost' : 'ghost gold') + '" type="button" data-pdone="' + it.i + ':' + esc(v.id) + '">' + (d ? 'Снять отметку' : 'Отметить выполненным') + '</button>') + '</div></div></article>';
-    }).join('') + '</div>';
+    };
+    var inMod = items.filter(function (it) { return it.i >= 0; }), extra = items.filter(function (it) { return it.i < 0; });
+    if (inMod.length) h += '<h3 class="proto-h">Из модулей</h3><div class="plist">' + inMod.map(card).join('') + '</div>';
+    if (extra.length) h += '<h3 class="proto-h">Сборник протоколов</h3><div class="plist">' + extra.map(card).join('') + '</div>';
     $('protocols').innerHTML = h;
   }
   function renderPractice() {
@@ -1703,7 +1723,7 @@
     if (t.dataset.pcard) { openCards[t.dataset.pcard] = !openCards[t.dataset.pcard]; return renderPractice(); }
     if (t.dataset.gopr != null) { e.preventDefault(); return goPractice(Number(t.dataset.gopr)); }
     if (t.dataset.play) { playing[t.dataset.play] = true; return renderPractice(); }
-    if (t.dataset.pdone) { var pp = t.dataset.pdone.split(':'), pw = S.weeks[+pp[0]]; if (pw) { if (!pw.vids) pw.vids = {}; pw.vids[pp[1]] = pw.vids[pp[1]] ? 0 : 1; touch(); renderProtocols(); if (pw.vids[pp[1]]) toast('Отмечено ✓'); } return; }
+    if (t.dataset.pdone) { var pp = t.dataset.pdone.split(':'), pw = +pp[0] < 0 ? (S.protos = S.protos || {}, { vids: S.protos }) : S.weeks[+pp[0]]; if (pw) { if (!pw.vids) pw.vids = {}; pw.vids[pp[1]] = pw.vids[pp[1]] ? 0 : 1; touch(); renderProtocols(); if (pw.vids[pp[1]]) toast('Отмечено ✓'); } return; }
     if (t.dataset.vdone) { var vw = S.weeks[cur]; if (!vw.vids) vw.vids = {}; vw.vids[t.dataset.vdone] = vw.vids[t.dataset.vdone] ? 0 : 1; touch(); renderPractice(); if (vw.vids[t.dataset.vdone]) toast('Отмечено ✓'); return; }
     if (t.dataset.govid) { show('practice'); return; }
     if (t.dataset.tdaily) { var di = todayIndex(); if (di >= 0) { S.weeks[cur].daily[t.dataset.tdaily][di] = 1; touch(); renderWeeks(); toast('Отмечено ✓'); } return; }
