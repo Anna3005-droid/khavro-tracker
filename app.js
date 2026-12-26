@@ -205,6 +205,7 @@
   }
   // Линейные иконки 24×24 для вкладок и чек-листа
   var ICON = {
+    protocols: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
     records: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/>',
     today: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
@@ -1046,6 +1047,23 @@
   }
   function closeDoc() { var o = $('docview'); if (o) { o.hidden = true; o.innerHTML = ''; } document.body.classList.remove('noscroll'); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDoc(); });
+  // Вкладка «Протоколы»: все тексты (doc) из модулей в одном месте. Отметка общая с карточкой в модуле.
+  function renderProtocols() {
+    var items = [];
+    MODULES.forEach(function (m, i) { weekVideos(i).forEach(function (v) { if (v.doc) items.push({ v: v, i: i }); }); });
+    var w0 = function (it) { var w = S.weeks[it.i]; return !!(w && w.vids && w.vids[it.v.id]); };
+    var doneN = items.filter(w0).length, h = '<div class="mod-head"><h2>Протоколы</h2>' +
+      (items.length ? '<div class="mod-prog"><span>Выполнено <b>' + doneN + '</b> из ' + items.length + '</span><span class="thin" role="img" aria-label="Выполнено ' + doneN + ' из ' + items.length + '"><i style="width:' + (doneN / items.length * 100).toFixed(0) + '%"></i></span></div>' : '') + '</div>';
+    if (!items.length) h += '<div class="empty">Протоколы появятся по ходу программы.</div>';
+    h += '<div class="plist">' + items.map(function (it) {
+      var v = it.v, d = w0(it);
+      return '<article class="pc proto' + (d ? ' done' : '') + '"><div class="pc-body"><div class="pc-top"><p class="pc-eyebrow">Модуль ' + (it.i + 1) + ' · ' + esc(v.eyebrow || 'Протокол') + '</p>' + (d ? '<span class="pc-done">✓ Выполнено</span>' : '') + '</div>' +
+        '<h3 class="pc-title">' + esc(v.title) + '</h3>' +
+        '<div class="actions"><button class="btn" type="button" data-doc="' + esc(v.doc) + '">' + esc(v.docLabel || 'Читать протокол') + '</button>' +
+        (VIEW ? '' : '<button class="' + (d ? 'ghost' : 'ghost gold') + '" type="button" data-pdone="' + it.i + ':' + esc(v.id) + '">' + (d ? 'Снять отметку' : 'Отметить выполненным') + '</button>') + '</div></div></article>';
+    }).join('') + '</div>';
+    $('protocols').innerHTML = h;
+  }
   function renderPractice() {
     var wk = cur + 1, list = weekPractices(wk), w = S.weeks[cur], h = '';
     var doneN = w.practices.filter(function (v, j) { return v && practiceAccess(wk, j + 1) === 'ok'; }).length, ofN = practicesOpenTo(cur);
@@ -1534,14 +1552,14 @@
   function render() {
     renderViewbar();
     if (tab === 'start') renderStart(); else if (tab === 'weeks') renderWeeks(); else if (tab === 'total') renderTotal();
-    else if (tab === 'practice') renderPractice(); else if (tab === 'records') renderRecords(); else renderPeople();
+    else if (tab === 'practice') renderPractice(); else if (tab === 'records') renderRecords(); else if (tab === 'protocols') renderProtocols(); else renderPeople();
   }
   function show(t) {
     tab = t;
-    if (t === 'people' || t === 'practice' || t === 'records') VIEW = null;
+    if (t === 'people' || t === 'practice' || t === 'records' || t === 'protocols') VIEW = null;
     document.querySelectorAll('#tabs .tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });
-    ['start', 'weeks', 'practice', 'records', 'total', 'people'].forEach(function (id) { $(id).hidden = id !== t; });
-    $('reset').hidden = t === 'people' || t === 'practice' || t === 'records' || !!VIEW;
+    ['start', 'weeks', 'practice', 'protocols', 'records', 'total', 'people'].forEach(function (id) { $(id).hidden = id !== t; });
+    $('reset').hidden = t === 'people' || t === 'practice' || t === 'records' || t === 'protocols' || !!VIEW;
     render();
     window.scrollTo(0, 0);
   }
@@ -1685,6 +1703,7 @@
     if (t.dataset.pcard) { openCards[t.dataset.pcard] = !openCards[t.dataset.pcard]; return renderPractice(); }
     if (t.dataset.gopr != null) { e.preventDefault(); return goPractice(Number(t.dataset.gopr)); }
     if (t.dataset.play) { playing[t.dataset.play] = true; return renderPractice(); }
+    if (t.dataset.pdone) { var pp = t.dataset.pdone.split(':'), pw = S.weeks[+pp[0]]; if (pw) { if (!pw.vids) pw.vids = {}; pw.vids[pp[1]] = pw.vids[pp[1]] ? 0 : 1; touch(); renderProtocols(); if (pw.vids[pp[1]]) toast('Отмечено ✓'); } return; }
     if (t.dataset.vdone) { var vw = S.weeks[cur]; if (!vw.vids) vw.vids = {}; vw.vids[t.dataset.vdone] = vw.vids[t.dataset.vdone] ? 0 : 1; touch(); renderPractice(); if (vw.vids[t.dataset.vdone]) toast('Отмечено ✓'); return; }
     if (t.dataset.govid) { show('practice'); return; }
     if (t.dataset.tdaily) { var di = todayIndex(); if (di >= 0) { S.weeks[cur].daily[t.dataset.tdaily][di] = 1; touch(); renderWeeks(); toast('Отмечено ✓'); } return; }
